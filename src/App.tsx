@@ -5,17 +5,16 @@ import { ContactList } from "./components/ContactList.tsx";
 import { ProductSection } from "./components/ProductSection.tsx";
 import { Profile } from "./components/Profile.tsx";
 import { CARD_URL, brand, fullAddress, person } from "./config/card.ts";
-import { saveContact } from "./utils/saveContact.ts";
 import { shareCard } from "./utils/share.ts";
 
 export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<number>();
 
-  const notify = (msg: string, ms = 2600) => {
+  const notify = (msg: string) => {
     setToast(msg);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setToast(null), ms);
+    timer.current = window.setTimeout(() => setToast(null), 2600);
   };
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -25,12 +24,6 @@ export default function App() {
     else if (r === "failed") notify(`Copy this link: ${CARD_URL}`);
   }, []);
 
-  const onSaveContact = useCallback(async () => {
-    const r = await saveContact();
-    if (r === "opened" && /Android/i.test(navigator.userAgent))
-      notify("Tap Open on the contact file to add it to Contacts", 5000);
-  }, []);
-
   return (
     <div className="page">
       <main className="card">
@@ -38,7 +31,7 @@ export default function App() {
         <div className="col-id">
           <BrandHeader />
           <Profile />
-          <ActionBar onShare={onShare} onSaveContact={onSaveContact} />
+          <ActionBar onShare={onShare} />
         </div>
         <div className="col-contact">
           <ContactList />

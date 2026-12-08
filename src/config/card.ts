@@ -74,7 +74,8 @@ export const capabilities = [
 ] as const;
 
 export const files = {
-  vcf: "/Gajanan-HS-Factoryx.vcf",
+  vcf: "/Gajanan-HS-Canares-Factoryx.vcf",
+  vcfFilename: "Gajanan-HS-Canares-Factoryx.vcf",
   contactQr: "/qr/Gajanan-HS-Contact-QR.png",
   cardQr: "/qr/Factoryx-Digital-Card-QR.png",
 };

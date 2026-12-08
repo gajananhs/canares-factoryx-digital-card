@@ -1,14 +1,17 @@
 import { Globe, Mail, Phone, Share2, UserPlus } from "lucide-react";
-import { brand, person } from "../config/card.ts";
+import { brand, files, person } from "../config/card.ts";
 
-type Props = { onShare: () => void; onSaveContact: () => void };
+type Props = { onShare: () => void };
 
-export function ActionBar({ onShare, onSaveContact }: Props) {
+export function ActionBar({ onShare }: Props) {
   return (
     <nav className="actions" aria-label="Contact actions">
-      <button className="btn btn-primary btn-wide" type="button" onClick={onSaveContact}>
+      {/* Direct navigation to the vCard (served inline as text/vcard). No download
+          attribute: iOS opens the Contacts preview; other browsers hand the file to
+          the OS contact handler or save it. */}
+      <a className="btn btn-primary btn-wide" href={files.vcf} type="text/vcard">
         <UserPlus aria-hidden /> Save Contact
-      </button>
+      </a>
       <a className="btn btn-blue" href={`tel:${person.phone}`}>
         <Phone aria-hidden /> Call Now
       </a>
