@@ -1,68 +1,88 @@
-import { CARD_URL, brand, files, fullAddress, person } from "../config/card.ts";
+import { files, person } from "../config/card.ts";
+import { buildVCard } from "./vcard.ts";
 
 /**
- * Save Contact routing.
+ * Save Contact.
  *
- * A web page cannot call a guaranteed "add contact" API, so each platform gets the
- * mechanism its browser actually supports:
+ * Browsers expose no API that opens the native "Add contact" screen, so this uses the
+ * closest supported mechanisms, in order:
  *
- * - Android browsers (Chrome, Samsung Internet, Edge, Firefox): an `intent:` URL with
- *   ContactsContract.Intents.Insert extras opens the system "Create contact" screen,
- *   prefilled. If no contacts app handles it, the browser follows
- *   `S.browser_fallback_url` to the .vcf file.
- * - Android in-app WebViews (WhatsApp, Instagram, etc., UA contains "; wv)") usually
- *   block `intent:` links, so they get the .vcf directly.
- * - iPhone / iPad: plain navigation to the .vcf, served as `text/vcard` inline
- *   (see vercel.json). Safari opens the Contacts preview with "Create New Contact".
- *   A `download` attribute would save to Files instead, so it is deliberately omitted.
- * - Desktop: the .vcf is downloaded with a proper filename and opens in the system
- *   contacts app (Outlook, Apple Contacts, Windows People).
+ * 1. Web Share API Level 2 with the vCard as a file, when `navigator.canShare({ files })`
+ *    accepts it. This opens the OS share sheet with the contact attached (Safari on
+ *    iOS/iPadOS/macOS accepts .vcf files). Called synchronously from the click so the
+ *    user gesture is preserved.
+ * 2. Otherwise (e.g. Chrome on Android, whose Web Share file allow-list does not include
+ *    .vcf), open the hosted vCard. It is served as `text/vcard` inline (vercel.json):
+ *    iOS browsers show the Contacts preview; Android saves it and offers "Open", which
+ *    launches the contacts app's import screen with the fields filled.
+ * 3. Desktop: download the .vcf so it opens in Outlook / Apple Contacts / People.
+ *
+ * Note: Android `intent:` URLs were tried earlier and removed. Chrome adds
+ * CATEGORY_BROWSABLE to intent links, and the system "Insert contact" activity is not
+ * browsable, so Chrome fell through to the fallback download.
  */
 
-export type Platform = "android" | "android-webview" | "ios" | "desktop";
+export const SHARE_FILENAME = "Gajanan-HS-Canares-Factoryx.vcf";
+
+export type Platform = "android" | "ios" | "desktop";
 
 export function detectPlatform(ua: string = navigator.userAgent, maxTouch = navigator.maxTouchPoints ?? 0): Platform {
-  if (/Android/i.test(ua)) return /; wv\)/.test(ua) ? "android-webview" : "android";
-  // iPadOS 13+ reports a desktop Mac UA; touch support tells them apart.
+  if (/Android/i.test(ua)) return "android";
   if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && maxTouch > 1)) return "ios";
   return "desktop";
 }
 
-/** Phone.TYPE_MOBILE = 2, Email.TYPE_WORK = 2, StructuredPostal.TYPE_WORK = 2 */
-export function buildAndroidInsertIntent(): string {
-  const vcfAbsolute = CARD_URL + files.vcf;
-  const extras: [string, string][] = [
-    ["S.name", person.fullName],
-    ["S.company", person.company],
-    ["S.job_title", person.title],
-    ["S.phone", person.phone],
-    ["i.phone_type", "2"],
-    ["S.email", person.email],
-    ["i.email_type", "2"],
-    ["S.postal", `${person.company}\n${fullAddress}`],
-    ["i.postal_type", "2"],
-    // The Insert intent has no plain-string website extra; the URL goes in notes.
-    ["S.notes", `${brand.name} · ${brand.website}`],
-    ["S.browser_fallback_url", vcfAbsolute],
-  ];
-  const parts = extras.map(([k, v]) => `${k}=${encodeURIComponent(v)}`);
-  return (
-    "intent:#Intent;action=android.intent.action.INSERT;" +
-    "type=vnd.android.cursor.dir/raw_contact;" +
-    parts.join(";") +
-    ";end"
-  );
+export function makeVCardFile(): File {
+  return new File([buildVCard()], SHARE_FILENAME, { type: "text/vcard" });
 }
 
-export type SaveContactLink = { href: string; download?: string };
-
-export function getSaveContactLink(platform: Platform = detectPlatform()): SaveContactLink {
-  switch (platform) {
-    case "android":
-      return { href: buildAndroidInsertIntent() };
-    case "desktop":
-      return { href: files.vcf, download: "Gajanan-HS-Factoryx.vcf" };
-    default:
-      return { href: files.vcf };
+/** True when the browser will accept the vCard in navigator.share({ files }). */
+export function canShareVCard(file: File = makeVCardFile()): boolean {
+  try {
+    return typeof navigator.share === "function" &&
+      typeof navigator.canShare === "function" &&
+      navigator.canShare({ files: [file] });
+  } catch {
+    return false;
   }
+}
+
+export type SaveResult = "shared" | "cancelled" | "opened" | "downloaded";
+
+function openHostedVCard() {
+  window.location.assign(files.vcf);
+}
+
+function downloadVCard() {
+  const a = document.createElement("a");
+  a.href = files.vcf;
+  a.download = SHARE_FILENAME;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function fallback(platform: Platform): SaveResult {
+  if (platform === "desktop") {
+    downloadVCard();
+    return "downloaded";
+  }
+  openHostedVCard();
+  return "opened";
+}
+
+/** Must be called directly from a click handler. */
+export async function saveContact(platform: Platform = detectPlatform()): Promise<SaveResult> {
+  const file = makeVCardFile();
+  if (canShareVCard(file)) {
+    try {
+      await navigator.share({ files: [file], title: `${person.fullName} – ${person.company}` });
+      return "shared";
+    } catch (err) {
+      const name = (err as DOMException)?.name;
+      if (name === "AbortError") return "cancelled";
+      // NotAllowedError / DataError / TypeError: fall through to the hosted file.
+    }
+  }
+  return fallback(platform);
 }

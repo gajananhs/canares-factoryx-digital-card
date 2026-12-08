@@ -1,19 +1,14 @@
 import { Globe, Mail, Phone, Share2, UserPlus } from "lucide-react";
-import { useMemo } from "react";
 import { brand, person } from "../config/card.ts";
-import { getSaveContactLink } from "../utils/saveContact.ts";
 
-type Props = { onShare: () => void };
+type Props = { onShare: () => void; onSaveContact: () => void };
 
-export function ActionBar({ onShare }: Props) {
-  // Android: native "Create contact" intent. iOS: inline .vcf → Contacts preview. Desktop: .vcf download.
-  const save = useMemo(() => getSaveContactLink(), []);
-
+export function ActionBar({ onShare, onSaveContact }: Props) {
   return (
     <nav className="actions" aria-label="Contact actions">
-      <a className="btn btn-primary btn-wide" href={save.href} download={save.download}>
+      <button className="btn btn-primary btn-wide" type="button" onClick={onSaveContact}>
         <UserPlus aria-hidden /> Save Contact
-      </a>
+      </button>
       <a className="btn btn-blue" href={`tel:${person.phone}`}>
         <Phone aria-hidden /> Call Now
       </a>
