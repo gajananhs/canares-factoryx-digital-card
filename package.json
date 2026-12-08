@@ -1,0 +1,33 @@
+{
+  "name": "canares-factoryx-digital-card",
+  "version": "1.0.0",
+  "description": "CANARES Factoryx digital visiting card for Gajanan HS, Managing Director",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "assets": "node scripts/generate-assets.ts"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "lucide-react": "^1.88.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "qrcode": "^1.5.4",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
