@@ -4,7 +4,6 @@ import { BrandHeader } from "./components/BrandHeader.tsx";
 import { ContactList } from "./components/ContactList.tsx";
 import { ProductSection } from "./components/ProductSection.tsx";
 import { Profile } from "./components/Profile.tsx";
-import { QrPanel } from "./components/QrPanel.tsx";
 import { CARD_URL, brand, fullAddress, person } from "./config/card.ts";
 import { shareCard } from "./utils/share.ts";
 
@@ -33,10 +32,9 @@ export default function App() {
           <BrandHeader />
           <Profile />
           <ActionBar onShare={onShare} />
-          <ContactList />
         </div>
-        <div className="col-qr">
-          <QrPanel />
+        <div className="col-contact">
+          <ContactList />
         </div>
         <ProductSection />
         <footer className="foot">

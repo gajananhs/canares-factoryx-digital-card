@@ -41,11 +41,11 @@ svg { flex: none; }
   box-shadow: 0 1px 2px rgba(23, 33, 43, .04), 0 20px 50px rgba(23, 33, 43, .07);
   display: grid;
   grid-template-columns: 1.35fr 1fr;
-  grid-template-areas: "bar bar" "id qr" "product product" "foot foot";
+  grid-template-areas: "bar bar" "id contact" "product product" "foot foot";
 }
 .card-bar { grid-area: bar; height: 5px; background: linear-gradient(90deg, var(--orange) 0 64%, var(--blue) 64% 100%); }
 .col-id { grid-area: id; padding: 40px 44px 36px; }
-.col-qr { grid-area: qr; padding: 40px 36px 36px; background: var(--warm); border-left: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+.col-contact { grid-area: contact; padding: 40px 36px 36px; background: var(--warm); border-left: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
 
 /* ---------- Brand ---------- */
 .brand-lockup { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; line-height: 1; }
@@ -75,7 +75,7 @@ svg { flex: none; }
 .btn svg { width: 18px; height: 18px; }
 .btn:hover { border-color: var(--blue); box-shadow: 0 6px 16px rgba(23, 33, 43, .07); }
 .btn:active { transform: translateY(1px); }
-.btn:focus-visible, .contacts a:focus-visible, .qr-tabs button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.btn:focus-visible, .contacts a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .btn-primary { background: var(--orange); border-color: var(--orange); color: var(--white); }
 .btn-primary:hover { background: var(--orange-dk); border-color: var(--orange-dk); }
 .btn-blue { background: var(--blue); border-color: var(--blue); color: var(--white); }
@@ -87,7 +87,8 @@ svg { flex: none; }
 .btn-wide { grid-column: 1 / -1; }
 
 /* ---------- Contacts ---------- */
-.contacts { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 2px; }
+.col-contact .contacts { width: 100%; }
+.contacts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .contacts a { display: flex; align-items: center; gap: 14px; padding: 10px; margin: 0 -10px; border-radius: var(--r); text-decoration: none; transition: background-color .18s; }
 .contacts a:hover { background: var(--ivory); }
 .contact-ic { width: 40px; height: 40px; border-radius: 9px; background: var(--blue-grey); color: var(--blue); display: grid; place-items: center; flex: none; transition: background-color .18s, color .18s; }
@@ -95,24 +96,6 @@ svg { flex: none; }
 .contact-ic svg { width: 19px; height: 19px; }
 .contact-txt { font-size: 16px; min-width: 0; overflow-wrap: anywhere; }
 .contact-txt small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text2); margin-bottom: 2px; }
-
-/* ---------- QR ---------- */
-.qr { width: 100%; max-width: 310px; display: flex; flex-direction: column; align-items: center; }
-.qr-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 4px; background: var(--grey); border-radius: var(--r); gap: 4px; }
-.qr-tabs button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 40px; border: 0; border-radius: 7px; background: transparent;
-  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--text2); cursor: pointer;
-  transition: background-color .18s, color .18s, box-shadow .18s;
-}
-.qr-tabs button svg { width: 16px; height: 16px; }
-.qr-tabs button.on { background: var(--white); color: var(--ink); box-shadow: 0 1px 3px rgba(23, 33, 43, .12); }
-.qr-frame { margin-top: 18px; width: 100%; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: 0 8px 22px rgba(23, 33, 43, .06); }
-.qr-frame img { width: 100%; height: auto; image-rendering: pixelated; }
-.qr-label { margin: 18px 0 0; font-size: 12.5px; font-weight: 750; letter-spacing: .16em; text-align: center; }
-.qr-label::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 2px; background: var(--orange); vertical-align: 1px; }
-.qr-hint { margin: 6px 0 0; font-size: 13px; color: var(--text2); text-align: center; }
-.qr-dl { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 
 /* ---------- Product ---------- */
 .product { grid-area: product; padding: 40px 44px; border-top: 1px solid var(--border); background: var(--white); }
@@ -151,8 +134,8 @@ svg { flex: none; }
 
 /* ---------- Tablet ---------- */
 @media (max-width: 900px) {
-  .card { max-width: 620px; grid-template-columns: 1fr; grid-template-areas: "bar" "id" "qr" "product" "foot"; }
-  .col-qr { border-left: 0; border-top: 1px solid var(--border); }
+  .card { max-width: 620px; grid-template-columns: 1fr; grid-template-areas: "bar" "id" "contact" "product" "foot"; }
+  .col-contact { border-left: 0; border-top: 1px solid var(--border); }
   .caps { grid-template-columns: 1fr 1fr; }
 }
 
@@ -161,7 +144,7 @@ svg { flex: none; }
   .page { padding: 0; }
   .card { border: 0; border-radius: 0; box-shadow: none; }
   .col-id { padding: 28px 20px 26px; }
-  .col-qr { padding: 28px 20px; }
+  .col-contact { padding: 22px 20px; }
   .product { padding: 30px 20px; }
   .foot { padding: 16px 20px; }
   .brand-c, .brand-f { font-size: 22px; }
@@ -177,8 +160,7 @@ svg { flex: none; }
 }
 @media (max-width: 360px) {
   .btn { font-size: 14px; padding: 10px; }
-  .qr-tabs button { font-size: 12.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-@media print { .actions, .qr-tabs, .qr-dl, .product-cta, .toast { display: none !important; } }
+@media print { .actions, .product-cta, .toast { display: none !important; } }
